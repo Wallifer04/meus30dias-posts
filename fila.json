@@ -4,7 +4,7 @@
   {
    "id": "c01-corpo",
    "tipo": "carrossel",
-   "aprovado": false,
+   "aprovado": true,
    "nao_antes_de": "",
    "imagens": [
     "posts/c01-corpo/1.jpg",
@@ -20,7 +20,7 @@
   {
    "id": "c02-dinheiro",
    "tipo": "carrossel",
-   "aprovado": false,
+   "aprovado": true,
    "nao_antes_de": "",
    "imagens": [
     "posts/c02-dinheiro/1.jpg",
@@ -36,7 +36,7 @@
   {
    "id": "c03-vontade",
    "tipo": "carrossel",
-   "aprovado": false,
+   "aprovado": true,
    "nao_antes_de": "",
    "imagens": [
     "posts/c03-vontade/1.jpg",
@@ -52,7 +52,7 @@
   {
    "id": "c04-primeiros-dias",
    "tipo": "carrossel",
-   "aprovado": false,
+   "aprovado": true,
    "nao_antes_de": "",
    "imagens": [
     "posts/c04-primeiros-dias/1.jpg",
@@ -68,7 +68,7 @@
   {
    "id": "c05-armadilhas",
    "tipo": "carrossel",
-   "aprovado": false,
+   "aprovado": true,
    "nao_antes_de": "",
    "imagens": [
     "posts/c05-armadilhas/1.jpg",
@@ -84,7 +84,7 @@
   {
    "id": "c06-fumaca",
    "tipo": "carrossel",
-   "aprovado": false,
+   "aprovado": true,
    "nao_antes_de": "",
    "imagens": [
     "posts/c06-fumaca/1.jpg",
@@ -100,7 +100,7 @@
   {
    "id": "c07-sus",
    "tipo": "carrossel",
-   "aprovado": false,
+   "aprovado": true,
    "nao_antes_de": "",
    "imagens": [
     "posts/c07-sus/1.jpg",
