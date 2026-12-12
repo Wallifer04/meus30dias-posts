@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e3b2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Meus 30 Dias Sem Cigarro</title>
+<meta name="claude:search" content="Aplicativo de celular para acompanhar 30 dias sem fumar. Mostra um anel de progresso com o contador ao vivo, cigarros evitados e dinheiro economizado, um quadro de 30 dias para marcar, conquistas, uma frase por dia e um botão SOS com respiração guiada. Tem abas Hoje, Quadro, Corpo e Eu. Visual verde-floresta com detalhes em verde-limão, estilo app de hábitos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: firme e acolhedor, app de hábito para adultos de 30 e poucos anos
+   IDEA: um relógio de fôlego: o anel se fecha conforme os 30 dias passam
+   PICTURE: anel de progresso verde-limão com o contador de dias no centro
+   COLOUR and TYPE: verde-floresta #0e3b2e, limão #c9f26c, coral só no SOS; Plus Jakarta Sans
+   LAYOUT: coluna de celular, herói no topo, cartões, barra de abas com SOS no centro */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#0b1411);--card:light-dark(#fff,#14211c);--ink:light-dark(#10251e,#e9f3ee);--mut:light-dark(#607169,#8fa69c);--g:light-dark(#17694f,#5bd3a8);--tint:light-dark(#e6f3ec,#1a3329);--line:light-dark(#e4e6de,#22352d);--btn:light-dark(#124a39,#c9f26c);--btnink:light-dark(#fff,#0e2a20);--deep:#0e3b2e;--lime:#c9f26c;--sos:#ef5d48}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 120px}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:18px;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border-radius:24px;padding:20px;margin-top:14px;border:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;border-radius:99px;padding:5px 12px;background:var(--tint);color:var(--g)}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:16px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:17px;padding:12px 18px}
+.btn:active{transform:scale(.98)}
+.btn.done{background:var(--tint);color:var(--g)}
+.btn.lime{background:var(--lime);color:#0e2a20}
+.ghost{min-height:46px;font-weight:600;color:var(--mut);width:100%}
+
+/* herói */
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:20px 20px 22px;color:#fff;background:radial-gradient(120% 80% at 100% 0%,#2a8a66 0%,transparent 55%),radial-gradient(90% 70% at 0% 100%,#1c6a50 0%,transparent 60%),var(--deep)}
+.hero .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero .hi{font-weight:700;font-size:17px}
+.hero .chip{background:rgba(255,255,255,.14);color:#fff}
+.ring{position:relative;width:min(230px,64vw);aspect-ratio:1;margin:18px auto 6px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14;stroke-linecap:round}
+.ring .bg{stroke:rgba(255,255,255,.13)}
+.ring .fg{stroke:var(--lime);transition:stroke-dashoffset 1s linear}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .big{font-size:clamp(60px,19vw,80px);font-weight:800;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ring .lbl{font-size:14px;opacity:.85;font-weight:500}
+.clock{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.clock div{background:rgba(255,255,255,.1);border-radius:14px;padding:8px 0;width:74px;text-align:center}
+.clock b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.clock span{font-size:13px;opacity:.75}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.stat .ico{width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--g);display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.stat b{display:block;font-size:clamp(20px,6vw,26px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15}
+.stat span{font-size:13px;color:var(--mut)}
+
+.tip{display:flex;gap:10px;align-items:flex-start;background:var(--tint);border-radius:16px;padding:12px 14px;margin-top:14px;font-size:15px}
+.tip svg{color:var(--g);margin-top:1px}
+.quote{position:relative;margin-top:14px;border-radius:18px;padding:18px 18px 18px 22px;background:var(--deep);color:#fff;font-size:19px;font-weight:700;line-height:1.35;animation:pop .5s ease}
+.quote::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:5px;border-radius:0 4px 4px 0;background:var(--lime)}
+.locked{display:flex;gap:10px;align-items:center;margin-top:14px;border:1.5px dashed var(--line);border-radius:16px;padding:14px;color:var(--mut);font-size:14px}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+
+.week{display:flex;justify-content:space-between;gap:6px}
+.wd{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-weight:600;padding:4px 0;min-height:48px}
+.wd i{width:40px;height:40px;font-weight:700;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--mut)}
+.wd.ok i{background:var(--g);border-color:var(--g);color:light-dark(#fff,#0e2a20)}
+.wd.now i{border-color:var(--g);color:var(--g);box-shadow:0 0 0 4px var(--tint)}
+.wd.lock{opacity:.5}
+.wd svg{width:18px;height:18px;stroke-width:3}
+
+.prog{height:10px;border-radius:99px;background:var(--tint);overflow:hidden;margin:10px 0 16px}
+.prog i{display:block;height:100%;border-radius:99px;background:var(--g)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.sq{position:relative;aspect-ratio:1;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--mut);font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center}
+.sq.ok{background:var(--g);border-color:var(--g);color:light-dark(#fff,#0e2a20)}
+.sq.now{border-color:var(--g);color:var(--g);box-shadow:0 0 0 4px var(--tint)}
+.sq.lock{opacity:.45}
+.sq.marco::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 2px var(--card)}
+.sq svg{stroke-width:3}
+
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;text-align:center}
+.bd{font-size:13px;font-weight:600;color:var(--mut)}
+.bd i{width:64px;height:64px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;background:var(--tint);color:var(--mut);border:2px dashed var(--line)}
+.bd.on{color:var(--ink)}
+.bd.on i{border:0;background:radial-gradient(circle at 30% 25%,#2a8a66,var(--deep));color:var(--lime);box-shadow:0 6px 16px rgba(14,59,46,.3)}
+
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:13px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.tl li{position:relative;display:flex;gap:14px;padding:10px 0}
+.tl .dot{flex:none;width:28px;height:28px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;z-index:1;color:light-dark(#fff,#0e2a20)}
+.tl .dot svg{width:16px;height:16px;stroke-width:3}
+.tl li.on .dot{background:var(--g);border-color:var(--g)}
+.tl li.next .dot{border-color:var(--g);box-shadow:0 0 0 4px var(--tint)}
+.tl b{display:block;font-size:15px}
+.tl li:not(.on):not(.next){color:var(--mut)}
+.tl .chip{margin-top:6px}
+
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:end}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut);min-height:52px;justify-content:center;border-radius:12px}
+.nav button.on{color:var(--g)}
+.nav .sos{width:68px;height:68px;min-height:68px;margin:-26px auto 0;border-radius:50%;background:var(--sos);color:#fff;font-weight:800;font-size:17px;letter-spacing:.02em;box-shadow:0 8px 22px rgba(239,93,72,.45),0 0 0 6px var(--bg)}
+
+label{display:block;font-weight:700;font-size:15px;margin-top:16px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin-top:6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-of-type{border:0}.kv b{white-space:nowrap}
+.help{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.help:last-child{border:0}
+.help b{font-size:22px;font-weight:800;color:var(--g);width:54px;flex:none}
+.aviso{font-size:13px;color:var(--mut);margin-top:18px;line-height:1.5}
+
+.ov{position:fixed;inset:0;background:var(--bg);z-index:9;overflow-y:auto;display:none}
+.ov.show{display:block}
+.ov.dark{background:radial-gradient(100% 60% at 50% 0%,#1c6a50 0%,transparent 70%),var(--deep);color:#fff}
+.ov.dark .mut{color:rgba(255,255,255,.75)}
+.ov.dark .card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
+.ov.dark .ghost{color:rgba(255,255,255,.8)}
+.ov .wrap{padding-bottom:40px}
+.center{text-align:center}
+.breath{position:relative;width:230px;height:230px;margin:28px auto 14px;display:flex;align-items:center;justify-content:center}
+.breath i{position:absolute;inset:0;border-radius:50%;background:var(--lime);opacity:.18;transform:scale(.5);transition:transform 6s ease-in-out}
+.breath i:nth-child(2){inset:26px;opacity:.3}
+.breath i:nth-child(3){inset:52px;opacity:1;transform:scale(.72)}
+.breath.in i{transform:scale(1)}
+.breath span{position:relative;color:#0e2a20;font-weight:800;font-size:17px}
+.timer{text-align:center;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sosl{margin:0;padding:0;list-style:none}
+.sosl li{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px}
+.sosl svg{color:var(--lime)}
+.fim{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:32px 24px}
+.fim .f{font-size:clamp(28px,8vw,38px);font-weight:800;line-height:1.2;letter-spacing:-.02em;margin:18px 0;text-wrap:balance}
+.fim .f em{font-style:normal;color:var(--lime)}
+.onb{text-align:center;padding:26px 20px 30px}
+.onb h1{font-size:32px;color:#fff;margin-top:14px}
+.onb p{opacity:.85;max-width:300px;margin:6px auto 0}
+@media(prefers-reduced-motion:reduce){.breath i,.ring .fg{transition:none}.quote{animation:none}}
+</style></head><body>
+<style>
+#porta{position:fixed;inset:0;z-index:9999;background:radial-gradient(70% 50% at 100% 0%,#2a8a66 0%,transparent 60%),radial-gradient(70% 50% at 0% 100%,#1c6a50 0%,transparent 60%),#0e3b2e;color:#f4f7ee;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
+#porta[hidden]{display:none}
+#porta .caixa{width:100%;max-width:380px;text-align:center}
+#porta .anel{width:84px;height:84px;margin:0 auto 18px}
+#porta h1{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:0 0 8px;color:#fff}
+#porta p{margin:0;opacity:.85;font-size:16px;line-height:1.45}
+#porta form{margin-top:24px;text-align:left}
+#porta label{display:block;font-size:14px;font-weight:700;margin-bottom:8px;color:#c9f26c}
+#porta input{width:100%;font:inherit;font-size:17px;padding:15px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;outline:none}
+#porta input:focus{border-color:#c9f26c}
+#porta input::placeholder{color:rgba(244,247,238,.5)}
+#porta button{width:100%;margin-top:14px;font:inherit;font-size:17px;font-weight:800;padding:15px;border:0;border-radius:14px;background:#c9f26c;color:#0e3b2e;cursor:pointer}
+#porta button:disabled{opacity:.6;cursor:wait}
+#porta .msg{min-height:22px;margin-top:14px;font-size:15px;line-height:1.4;text-align:center}
+#porta .msg.erro{color:#ffc9b8}
+#porta .rodape{margin-top:26px;font-size:14px;opacity:.75}
+#porta .rodape a{color:#c9f26c;font-weight:700}
+</style>
+<div id="porta" hidden role="dialog" aria-modal="true" aria-labelledby="porta-tit">
+  <div class="caixa">
+    <svg class="anel" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="84" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="26"/><circle cx="110" cy="110" r="84" fill="none" stroke="#c9f26c" stroke-width="26" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="150" transform="rotate(-90 110 110)"/></svg>
+    <h1 id="porta-tit">Meus 30 Dias Sem Cigarro</h1>
+    <p>Para abrir o app, digite o e-mail que você usou na compra.</p>
+    <form id="porta-form" novalidate>
+      <label for="porta-email">E-mail da compra</label>
+      <input id="porta-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="seuemail@exemplo.com" required>
+      <button type="submit" id="porta-btn">Entrar</button>
+      <div class="msg" id="porta-msg" role="status" aria-live="polite"></div>
+    </form>
+    <p class="rodape">Você só faz isso uma vez neste celular.<br>Ainda não comprou? <a href="https://respiralivre.velbrio.com/">Conheça o quadro e o app</a></p>
+  </div>
+</div>
+<script>
+(function () {
+  var URL_ENTRAR = "https://uanjwqnfoleguhugorhd.supabase.co/functions/v1/respira-entrar";
+  var CHAVE = "respira_acesso_v1", CHAVE_AP = "respira_aparelho_v1";
+  var RECHECAR_MS = 3 * 864e5;
+  var porta = document.getElementById("porta");
+  var form = document.getElementById("porta-form");
+  var campo = document.getElementById("porta-email");
+  var btn = document.getElementById("porta-btn");
+  var msg = document.getElementById("porta-msg");
+
+  function ler(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function aparelho() {
+    var a = ler(CHAVE_AP);
+    if (!a) {
+      a = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() :
+        "ap-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+      gravar(CHAVE_AP, a);
+    }
+    return a;
+  }
+  var TEXTOS = {
+    nao_encontrado: "Não achei uma compra com esse e-mail. Confira se é o mesmo e-mail que você usou na Kiwify. Se comprou agora, espere 2 minutos e tente de novo.",
+    cancelado: "Essa compra foi cancelada ou reembolsada, então o acesso foi encerrado.",
+    limite: "Esse e-mail já está em uso em 3 celulares. Para liberar outro, fale com o suporte pela área de membros da Kiwify.",
+    pedido_invalido: "Confira o e-mail digitado.",
+    rede: "Sem conexão. Conecte à internet para entrar pela primeira vez.",
+    erro: "Algo deu errado do nosso lado. Tente de novo em alguns minutos."
+  };
+  function aviso(t, erro) { msg.textContent = t || ""; msg.className = "msg" + (erro ? " erro" : ""); }
+  function abrirPorta(motivo) {
+    porta.hidden = false;
+    if (motivo) aviso(TEXTOS[motivo] || TEXTOS.erro, true);
+    setTimeout(function () { try { campo.focus(); } catch (e) {} }, 50);
+  }
+  function perguntar(email) {
+    return fetch(URL_ENTRAR, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, aparelho: aparelho() })
+    }).then(function (r) { return r.json(); });
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var email = (campo.value || "").trim().toLowerCase();
+    if (email.indexOf("@") < 1 || email.indexOf(".") < 0) { aviso(TEXTOS.pedido_invalido, true); return; }
+    btn.disabled = true; aviso("Conferindo…");
+    perguntar(email).then(function (r) {
+      if (r && r.ok) {
+        gravar(CHAVE, { email: email, em: Date.now() });
+        aviso(""); porta.hidden = true;
+      } else {
+        aviso(TEXTOS[(r && r.motivo) || "erro"] || TEXTOS.erro, true);
+      }
+    }).catch(function () { aviso(TEXTOS.rede, true); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  var salvo = ler(CHAVE);
+  if (!salvo || !salvo.email) { abrirPorta(); return; }
+  // Já entrou neste celular: abre direto. De tempos em tempos confere se a compra segue ativa.
+  if (navigator.onLine !== false && Date.now() - (salvo.em || 0) > RECHECAR_MS) {
+    perguntar(salvo.email).then(function (r) {
+      if (r && r.ok) { salvo.em = Date.now(); gravar(CHAVE, salvo); }
+      else if (r && (r.motivo === "cancelado" || r.motivo === "nao_encontrado")) {
+        try { localStorage.removeItem(CHAVE); } catch (e) {}
+        campo.value = salvo.email; abrirPorta(r.motivo);
+      }
+    }).catch(function () {});
+  }
+})();
+</script>
+
+
+<div class="wrap" id="app"><p class="mut">Carregando…</p></div>
+<nav class="nav" id="nav" hidden><div>
+  <button type="button" data-t="hoje"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Hoje</button>
+  <button type="button" data-t="quadro"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Quadro</button>
+  <button type="button" class="sos" id="sosBtn" aria-label="SOS: estou com vontade de fumar">SOS</button>
+  <button type="button" data-t="corpo"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5.4 5.4 0 0 1 12 6.3 5.4 5.4 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg>Corpo</button>
+  <button type="button" data-t="eu"><svg class="i" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>Eu</button>
+</div></nav>
+<div class="ov" id="ov"><div class="wrap" id="ovc"></div></div>
+
+<script>
+{
+const DIAS = [{"t": "O primeiro passo", "s": "Em cerca de 20 minutos, pressão e pulsação começam a voltar ao normal.", "d": "Tire de perto cigarros, isqueiros e cinzeiros.", "f": "Hoje você não precisa vencer a vida inteira. Só precisa vencer hoje."}, {"t": "O corpo agradece", "s": "Ansiedade e irritação são comuns. Em 12 a 24 horas, os pulmões já funcionam melhor.", "d": "Vontade apertou? Água gelada ou gelo na boca.", "f": "A vontade grita, mas passa. Você fica."}, {"t": "Sabores voltando", "s": "Os primeiros dias costumam ser os mais difíceis. Olfato e paladar começam a melhorar.", "d": "Puxe o ar contando até 6 e solte devagar. 5 vezes.", "f": "Cada vontade que você atravessa deixa a próxima mais fraca."}, {"t": "A fome apareceu", "s": "Sentir mais fome é comum ao parar de fumar.", "d": "Deixe frutas ou chiclete sem açúcar por perto.", "f": "Você não está perdendo um hábito. Está ganhando uma vida nova."}, {"t": "Cuidando do sono", "s": "O sono pode ficar agitado. Isso costuma se ajustar.", "d": "Nada de café à noite.", "f": "Descansar também é parte da vitória."}, {"t": "Seus gatilhos", "s": "A vontade aparece em horas certas: café, refeição, estresse.", "d": "Troque o cigarro de depois do almoço por escovar os dentes.", "f": "Quando você conhece a armadilha, para de cair nela."}, {"t": "Uma semana!", "s": "Sete dias sem fumar. Isso é uma conquista de verdade.", "d": "Use o dinheiro do cigarro da semana em algo para você.", "f": "Sete dias atrás isso parecia impossível. Olha você aqui."}, {"t": "A cabeça no lugar", "s": "Falta de concentração é comum e passa.", "d": "Faça listas curtas e pausas para se alongar.", "f": "Paciência com você mesmo também é força."}, {"t": "Mãos ocupadas", "s": "Às vezes a falta é do gesto, não da nicotina.", "d": "Tenha um elástico ou uma caneta para as mãos.", "f": "Seu corpo está reaprendendo. Deixe ele aprender."}, {"t": "Dez dias", "s": "A vontade costuma aparecer menos vezes. Cada uma dura poucos minutos.", "d": "Olhe o relógio e espere 5 minutos fazendo outra coisa.", "f": "Dez dias é a prova de que você consegue."}, {"t": "Estresse sem cigarro", "s": "Você está aprendendo outros jeitos de se acalmar.", "d": "Caminhe 10 minutos ou ouça uma música calma.", "f": "O cigarro nunca resolveu o problema. Você resolve."}, {"t": "Você não está só", "s": "Parar fica mais leve quando alguém torce por você.", "d": "Conte para uma pessoa de confiança que está parando.", "f": "Coragem também é pedir uma mão."}, {"t": "Cuidado com o 'só um'", "s": "'Só um não faz mal' é uma das armadilhas mais comuns.", "d": "Responda em voz alta: eu não fumo mais.", "f": "Não existe 'só um' para quem está construindo algo inteiro."}, {"t": "Duas semanas", "s": "Segundo o INCA, os sintomas de abstinência costumam diminuir em até duas semanas.", "d": "Lembre como você estava no Dia 1.", "f": "O pior da tempestade ficou para trás."}, {"t": "Metade do caminho", "s": "Este é o momento de manter o cuidado, não de relaxar.", "d": "Escreva seu motivo num papel e leve na carteira.", "f": "Metade feita. A outra metade é sua também."}, {"t": "Festas e encontros", "s": "Bebida e amigos que fumam são momentos de risco.", "d": "Saia com um plano e prefira bebidas sem álcool.", "f": "Você pode estar em qualquer lugar e continuar sendo quem decidiu ser."}, {"t": "Corpo em movimento", "s": "Muita gente sente mais disposição com os dias.", "d": "Suba escadas ou dance uma música hoje.", "f": "Cada passo de hoje é seu, não do cigarro."}, {"t": "Recompensas", "s": "Prêmios ajudam a ligar a rotina nova a coisas boas.", "d": "Escolha o prêmio dos seus 30 dias.", "f": "Você merece as coisas boas que estão vindo."}, {"t": "Nova identidade", "s": "Aos poucos, 'eu não fumo' começa a fazer sentido.", "d": "Diga hoje para você: eu não fumo.", "f": "Você não é mais alguém tentando. É alguém fazendo."}, {"t": "Cheiro de recomeço", "s": "Roupas, casa e carro sem cheiro de cigarro.", "d": "Lave a roupa de cama ou o carro.", "f": "Até o ar ao seu redor mudou. E foi você."}, {"t": "Três semanas", "s": "Segundo o INCA, por volta de 3 semanas a respiração fica mais fácil.", "d": "Caminhe mais rápido e repare no fôlego.", "f": "Seu pulmão está escrevendo uma história nova."}, {"t": "Sonhos e lembranças", "s": "Sonhar que fumou é comum. Sonho não é recaída.", "d": "Se a lembrança vier forte, conte para alguém.", "f": "O passado pode visitar, mas não precisa ficar."}, {"t": "Seu plano", "s": "Ainda podem vir dias difíceis. Prepare-se.", "d": "Decida: o que faço e quem chamo quando a vontade apertar.", "f": "Quem se prepara não depende de sorte."}, {"t": "O dinheiro de volta", "s": "O dinheiro que virava fumaça agora fica com você.", "d": "Faça a conta: gasto por dia × 24 dias.", "f": "Você parou de queimar dinheiro e começou a investir em você."}, {"t": "Você inspira", "s": "Sua história mostra para outras pessoas que é possível.", "d": "Indique o tratamento gratuito do SUS para quem quer parar.", "f": "Quando você muda, quem está perto enxerga que dá."}, {"t": "Gentileza com o corpo", "s": "Se o peso ou a fome mudaram, tudo bem. Dá para cuidar com calma.", "d": "Uma refeição caprichada e bastante água hoje.", "f": "Cuidar de você é a continuação de parar de fumar."}, {"t": "Saudade é normal", "s": "Sentir saudade do cigarro não quer dizer que você vai voltar.", "d": "Diga adeus: lembre o que ele tirava de você.", "f": "Dá para sentir saudade e mesmo assim não querer de volta."}, {"t": "Quatro semanas", "s": "Olhe para trás: a primeira noite, a fome, os dias difíceis. Você passou.", "d": "Olhe o quadro e conte os dias marcados.", "f": "Você não teve sorte. Teve decisão, todos os dias."}, {"t": "Véspera", "s": "Amanhã são 30 dias. Pode bater emoção.", "d": "Pense em quem você quer ser daqui a um ano.", "f": "O seu eu do futuro já está te agradecendo."}, {"t": "Você conseguiu", "s": "Segundo o INCA, com 1 ano sem fumar o risco de morte por infarto cai pela metade. Continue.", "d": "Se a vontade voltar, procure a UBS ou ligue 136.", "f": "Você não precisa mais de mim. Você precisa ficar orgulhoso de você mesmo."}]
+;
+const CORPO = [
+ [20/60,"20 minutos","Pressão e pulsação começam a voltar ao normal."],
+ [2,"2 horas","A nicotina já não está mais no sangue."],
+ [8,"8 horas","O oxigênio no sangue volta ao normal."],
+ [24,"12 a 24 horas","Os pulmões já funcionam melhor."],
+ [48,"2 dias","Olfato e paladar começam a melhorar."],
+ [504,"3 semanas","A respiração fica mais fácil e a circulação melhora."],
+ [8760,"1 ano","O risco de morte por infarto cai pela metade."]
+];
+const SELOS = [[1,"24 horas"],[3,"3 dias"],[7,"1 semana"],[14,"2 semanas"],[21,"3 semanas"],[30,"30 dias"]];
+const MARCOS = [7,14,21,30];
+const P = {
+ check:"M5 12.5l4.5 4.5L19 7.5", lock:"M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+ bulb:"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z",
+ wallet:"M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l11-3v3M17 13.5h.01",
+ ban:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8",
+ star:"M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z",
+ shield:"M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+const KEY = "m30dsc_v1";
+let S = null;
+try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pad = n => String(n).padStart(2,"0");
+const localInput = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dayNum = () => Math.floor((Date.now() - S.inicio) / 864e5) + 1;
+const AVISO = `<p class="aviso">Apoio motivacional baseado em orientações do INCA/Ministério da Saúde. Não substitui tratamento. Tratamento gratuito no SUS: Unidade Básica de Saúde ou Disque Saúde 136. Apoio emocional: CVV 188.</p>`;
+const C = 2 * Math.PI * 96;
+let tab = "hoje", tick = null, lastN = 0, sosT = null, brT = null;
+
+function setup(edit){
+  clearInterval(tick); $("nav").hidden = true;
+  const d = edit ? new Date(S.inicio) : new Date();
+  $("app").innerHTML = `
+  ${edit ? `<h1>Editar meus dados</h1>` : `<div class="hero onb">
+    <div class="ring" style="width:120px;margin:0 auto"><svg viewBox="0 0 220 220"><circle class="bg" cx="110" cy="110" r="96"/><circle class="fg" cx="110" cy="110" r="96" stroke-dasharray="${C}" stroke-dashoffset="${C*.3}"/></svg><div class="mid"><span class="big" style="font-size:44px">30</span></div></div>
+    <h1>Meus 30 dias sem cigarro</h1><p>Um dia de cada vez. Seu contador começa agora.</p></div>`}
+  <form id="f" class="card">
+    <label for="ini" style="margin-top:0">Quando você fumou o último cigarro?</label>
+    <input id="ini" type="datetime-local" required value="${localInput(d)}">
+    <div class="row">
+      <div><label for="cpd">Cigarros por dia</label><input id="cpd" type="number" inputmode="numeric" min="1" max="100" required value="${edit ? S.cpd : 20}"></div>
+      <div><label for="pm">Preço do maço (R$)</label><input id="pm" type="number" inputmode="decimal" step="0.01" min="1" required value="${edit ? S.pm : 12}"></div>
+    </div>
+    <label for="mot">Seu maior motivo para parar</label>
+    <textarea id="mot" rows="2" maxlength="140" placeholder="Ex.: ver meus filhos crescerem com saúde">${edit ? esc(S.mot) : ""}</textarea>
+    <button class="btn" style="margin-top:20px">${edit ? "Salvar" : "Começar meus 30 dias"}</button>
+    ${edit ? `<button type="button" class="ghost" id="cancel">Cancelar</button>` : `<p class="mut center" style="margin-top:12px">Seus dados ficam só neste celular.</p>`}
+  </form>${AVISO}`;
+  $("f").addEventListener("submit", e => {
+    e.preventDefault();
+    const ini = new Date($("ini").value).getTime();
+    S = Object.assign(S || {marcados:[], vencidas:0}, {inicio: Math.min(ini || Date.now(), Date.now()), cpd: +$("cpd").value, pm: +$("pm").value, mot: $("mot").value.trim()});
+    save(); render();
+  });
+  if (edit) $("cancel").onclick = render;
+}
+
+function vHoje(n){
+  const hoje = Math.min(n, 30), D = DIAS[hoje - 1], ok = S.marcados.includes(n);
+  const h = new Date().getHours(), oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  const w = Math.floor((hoje - 1) / 7), sem = [];
+  for (let k = w * 7 + 1; k <= Math.min(w * 7 + 7, 30); k++) {
+    const m = S.marcados.includes(k), cls = m ? "ok" : k === n ? "now" : k > n ? "lock" : "";
+    sem.push(`<button type="button" class="wd ${cls}" data-d="${k}" aria-label="Dia ${k}"><i>${m ? ic("check") : k}</i></button>`);
+  }
+  return `
+  <div class="hero">
+    <div class="top"><span class="hi">${oi}</span><span class="chip">${n <= 30 ? `Dia ${n} de 30` : `${n - 1} dias`}</span></div>
+    <div class="ring"><svg viewBox="0 0 220 220"><circle class="bg" cx="110" cy="110" r="96"/><circle class="fg" id="ring" cx="110" cy="110" r="96" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+      <div class="mid"><span class="big" id="dd">0</span><span class="lbl" id="ddl">dias sem fumar</span></div></div>
+    <div class="clock"><div><b id="hh">0</b><span>horas</span></div><div><b id="mm">0</b><span>min</span></div><div><b id="ss">0</b><span>seg</span></div></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="ico">${ic("ban")}</div><b id="cig">0</b><span>cigarros não fumados</span></div>
+    <div class="stat"><div class="ico">${ic("wallet")}</div><b id="din">R$ 0</b><span>economizados</span></div>
+  </div>
+  ${n <= 30 ? `<div class="card">
+    <span class="chip">Hoje · Dia ${n}</span>
+    <h2 style="margin-top:12px;font-size:22px">${esc(D.t)}</h2>
+    <p>${esc(D.s)}</p>
+    <div class="tip">${ic("bulb")}<span>${esc(D.d)}</span></div>
+    ${ok ? `<div class="quote">${esc(D.f)}</div>` : `<div class="locked">${ic("lock")}<span>Sua frase de hoje está guardada. Marque o dia para abrir.</span></div>`}
+    <button class="btn ${ok ? "done" : ""}" id="marcar" style="margin-top:14px">${ic("check")}${ok ? "Dia marcado" : "Hoje eu não fumei"}</button>
+  </div>
+  <div class="card"><h2>Sua semana</h2><div class="week">${sem.join("")}</div></div>`
+  : `<div class="card center"><h2>Você passou dos 30 dias</h2><p class="mut">Continue firme. O contador segue contando cada hora.</p></div>`}
+  ${S.mot ? `<div class="card"><p class="mut">Meu motivo</p><p style="font-size:19px;font-weight:700;margin-top:4px">${esc(S.mot)}</p></div>` : ""}`;
+}
+
+function vQuadro(n){
+  const q = Array.from({length:30}, (_, i) => {
+    const k = i + 1, m = S.marcados.includes(k), cls = (m ? "ok" : k === n ? "now" : k > n ? "lock" : "") + (MARCOS.includes(k) && !m ? " marco" : "");
+    return `<button type="button" class="sq ${cls}" data-d="${k}" aria-label="Dia ${k}">${m ? ic("check") : k}</button>`;
+  }).join("");
+  const feitos = S.marcados.filter(k => k <= 30).length, d = Math.floor((Date.now() - S.inicio) / 864e5);
+  return `<h1>Meu quadro</h1><p class="mut">${feitos} de 30 dias marcados</p>
+  <div class="prog"><i style="width:${feitos / 30 * 100}%"></i></div>
+  <div class="grid">${q}</div>
+  <p class="mut" style="margin-top:12px">Toque num dia que já passou para reler a frase. Os pontos verdes marcam cada semana completa.</p>
+  <div class="card"><h2>Conquistas</h2><div class="badges">${SELOS.map(([k, t]) => `<div class="bd ${d >= k ? "on" : ""}"><i>${ic(d >= k ? "star" : "lock")}</i>${t}</div>`).join("")}</div></div>`;
+}
+
+function falta(h){ return h < 1 ? `Faltam ${Math.ceil(h * 60)} min` : h < 48 ? `Faltam ${Math.ceil(h)} h` : `Faltam ${Math.ceil(h / 24)} dias`; }
+function vCorpo(){
+  const h = (Date.now() - S.inicio) / 36e5, prox = CORPO.findIndex(c => h < c[0]);
+  return `<h1>Seu corpo agradece</h1><p class="mut">O que muda desde o último cigarro.</p>
+  <div class="card"><ul class="tl">${CORPO.map(([hr, t, x], i) => `<li class="${h >= hr ? "on" : i === prox ? "next" : ""}"><span class="dot">${h >= hr ? ic("check") : ""}</span><div><b>${t}</b>${x}${i === prox ? `<br><span class="chip">${falta(hr - h)}</span>` : ""}</div></li>`).join("")}</ul>
+  <p class="mut" style="margin-top:8px">Fonte: INCA/Ministério da Saúde. Cada pessoa tem o seu tempo.</p></div>`;
+}
+
+function vEu(){
+  return `<h1>Eu</h1>
+  ${S.mot ? `<div class="card" style="background:var(--deep);color:#fff;border:0"><p style="opacity:.75;font-size:14px">Meu motivo</p><p style="font-size:21px;font-weight:800;line-height:1.3;margin-top:4px">${esc(S.mot)}</p></div>` : ""}
+  <div class="card"><h2>Meus números</h2>
+    <div class="kv"><span>Início</span><b>${new Date(S.inicio).toLocaleDateString("pt-BR")}</b></div>
+    <div class="kv"><span>Cigarros por dia</span><b>${S.cpd}</b></div>
+    <div class="kv"><span>Preço do maço</span><b>${brl(S.pm)}</b></div>
+    <div class="kv"><span>Vontades vencidas com o SOS</span><b>${S.vencidas || 0}</b></div>
+    <button class="btn done" id="edit" style="margin-top:10px">Editar meus dados</button></div>
+  <div class="card"><h2>Escorreguei, e agora?</h2><p>Um deslize não apaga o que você já conquistou. Jogue fora o que sobrou e recomece. Se os deslizes se repetem, procure ajuda: não é fraqueza.</p>
+    <button class="ghost" id="rec" style="text-align:left;margin-top:6px">Recomeçar o contador</button></div>
+  <div class="card"><h2>Ajuda gratuita</h2>
+    <div class="help"><b>UBS</b><span>Tratamento do SUS para parar de fumar, na Unidade Básica de Saúde.</span></div>
+    <div class="help"><b>136</b><span>Disque Saúde: informações e onde se tratar.</span></div>
+    <div class="help"><b>188</b><span>CVV: apoio emocional, 24 horas.</span></div></div>${AVISO}`;
+}
+
+function render(){
+  if (!S) return setup(false);
+  $("nav").hidden = false;
+  const n = dayNum(); lastN = n;
+  $("app").innerHTML = tab === "quadro" ? vQuadro(n) : tab === "corpo" ? vCorpo() : tab === "eu" ? vEu() : vHoje(n);
+  document.querySelectorAll(".nav [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+  const mk = $("marcar");
+  if (mk) mk.onclick = () => { if (!S.marcados.includes(n)) { S.marcados.push(n); save(); } n === 30 ? fim() : render(); };
+  document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => verDia(+b.dataset.d));
+  if ($("rec")) { $("rec").onclick = recomecar; $("edit").onclick = () => setup(true); }
+  clearInterval(tick); upd(); tick = setInterval(upd, 1000);
+}
+
+function upd(){
+  if (dayNum() !== lastN) return render();
+  if (!$("dd")) return;
+  const ms = Math.max(0, Date.now() - S.inicio), h = ms / 36e5, d = Math.floor(ms / 864e5);
+  $("dd").textContent = d; $("ddl").textContent = d === 1 ? "dia sem fumar" : "dias sem fumar";
+  $("hh").textContent = Math.floor(h % 24); $("mm").textContent = Math.floor(ms / 6e4 % 60); $("ss").textContent = Math.floor(ms / 1e3 % 60);
+  $("ring").setAttribute("stroke-dashoffset", C * (1 - Math.max(.015, Math.min(1, ms / (30 * 864e5)))));
+  $("cig").textContent = Math.floor(h / 24 * S.cpd).toLocaleString("pt-BR");
+  $("din").textContent = brl(h / 24 * S.cpd * S.pm / 20);
+}
+
+function overlay(html, dark){ $("ovc").innerHTML = html; $("ov").className = "ov show" + (dark ? " dark" : ""); $("ov").scrollTop = 0; }
+function fechar(){ $("ov").className = "ov"; clearInterval(sosT); clearInterval(brT); render(); }
+
+function verDia(k){
+  const n = dayNum();
+  if (k > n) { overlay(`<div class="card center" style="margin-top:20vh"><div class="bd"><i>${ic("lock")}</i></div><h2>Dia ${k} ainda está trancado</h2><p class="mut">Faltam ${k - n} dia(s). Um de cada vez.</p><button class="btn" id="x" style="margin-top:16px">Voltar</button></div>`); $("x").onclick = fechar; return; }
+  const D = DIAS[k - 1], ok = S.marcados.includes(k);
+  overlay(`<div class="card"><span class="chip">Dia ${k}</span><h2 style="margin-top:12px;font-size:22px">${esc(D.t)}</h2><p>${esc(D.s)}</p>
+  <div class="tip">${ic("bulb")}<span>${esc(D.d)}</span></div>
+  ${ok ? `<div class="quote">${esc(D.f)}</div>` : `<div class="locked">${ic("lock")}<span>Este dia não foi marcado.</span></div>`}
+  <button class="btn ${ok ? "done" : ""}" id="tg" style="margin-top:14px">${ok ? "Desmarcar este dia" : "Eu não fumei neste dia"}</button>
+  <button class="ghost" id="x">Voltar</button></div>`);
+  $("tg").onclick = () => { S.marcados = ok ? S.marcados.filter(x => x !== k) : [...S.marcados, k]; save(); !ok && k === 30 ? fim() : verDia(k); };
+  $("x").onclick = fechar;
+}
+
+function sos(){
+  if (!S) return;
+  let left = 300, inn = false;
+  overlay(`<div class="center"><h1 style="margin-top:14px">A vontade passa em poucos minutos</h1>
+  <p class="mut">Siga o círculo e respire até o tempo acabar.</p>
+  <div class="breath" id="br"><i></i><i></i><i></i><span id="brt">Puxe o ar</span></div>
+  <div class="timer" id="tm">5:00</div></div>
+  <div class="card"><h2>Enquanto isso</h2><ul class="sosl">
+  <li>${ic("check")}Beba água gelada ou chupe gelo</li><li>${ic("check")}Saia do lugar onde você está</li><li>${ic("check")}Mande mensagem para alguém</li>
+  ${S.mot ? `<li>${ic("star")}<span>Lembre: <b>${esc(S.mot)}</b></span></li>` : ""}</ul></div>
+  <button class="btn lime" id="venci" style="margin-top:16px">A vontade passou</button>
+  <button class="ghost" id="x">Fechar</button>`, true);
+  const br = $("br"), brt = $("brt");
+  const ciclo = () => { inn = !inn; br.classList.toggle("in", inn); brt.textContent = inn ? "Puxe o ar" : "Solte devagar"; };
+  setTimeout(ciclo, 50); brT = setInterval(ciclo, 6000);
+  sosT = setInterval(() => { left--; $("tm").textContent = `${Math.floor(left / 60)}:${pad(left % 60)}`; if (left <= 0) { clearInterval(sosT); $("tm").textContent = "Você conseguiu"; } }, 1000);
+  $("venci").onclick = () => { S.vencidas = (S.vencidas || 0) + 1; save(); clearInterval(sosT); clearInterval(brT);
+    overlay(`<div class="fim"><div class="bd on"><i>${ic("shield")}</i></div><p class="f">A vontade grita, mas passa. <em>Você fica.</em></p><p class="mut">Vontades vencidas: ${S.vencidas}</p><button class="btn lime" id="x" style="margin-top:22px">Voltar</button></div>`, true); $("x").onclick = fechar; };
+  $("x").onclick = fechar;
+}
+
+function recomecar(){
+  overlay(`<div class="card" style="margin-top:16vh"><h2>Recomeçar o contador?</h2><p>O contador volta para agora e o quadro fica limpo. Suas vontades vencidas continuam salvas. Respire: recomeçar também é coragem.</p>
+  <button class="btn" id="sim" style="margin-top:16px">Sim, recomeçar agora</button><button class="ghost" id="x">Cancelar</button></div>`);
+  $("sim").onclick = () => { S.inicio = Date.now(); S.marcados = []; save(); tab = "hoje"; fechar(); };
+  $("x").onclick = fechar;
+}
+
+function fim(){
+  overlay(`<div class="fim"><div class="bd on"><i>${ic("star")}</i></div><p class="mut">Dia 30</p>
+  <p class="f">Você não precisa mais de mim. <em>Você precisa ficar orgulhoso de você mesmo.</em></p>
+  <p class="mut">30 dias sem fumar. Essa conquista é sua.</p>
+  <button class="btn lime" id="x" style="margin-top:24px">Continuar</button></div>`, true);
+  $("x").onclick = fechar;
+}
+
+document.querySelectorAll(".nav [data-t]").forEach(b => b.onclick = () => { tab = b.dataset.t; render(); scrollTo(0, 0); });
+$("sosBtn").onclick = sos;
+render();
+}
+</script>
+</body></html>
