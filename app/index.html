@@ -140,6 +140,114 @@ input,textarea{width:100%;font:inherit;font-size:16px;padding:14px;border-radius
 .onb p{opacity:.85;max-width:300px;margin:6px auto 0}
 @media(prefers-reduced-motion:reduce){.breath i,.ring .fg{transition:none}.quote{animation:none}}
 </style></head><body>
+<style>
+#porta{position:fixed;inset:0;z-index:9999;background:radial-gradient(70% 50% at 100% 0%,#2a8a66 0%,transparent 60%),radial-gradient(70% 50% at 0% 100%,#1c6a50 0%,transparent 60%),#0e3b2e;color:#f4f7ee;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
+#porta[hidden]{display:none}
+#porta .caixa{width:100%;max-width:380px;text-align:center}
+#porta .anel{width:84px;height:84px;margin:0 auto 18px}
+#porta h1{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin:0 0 8px;color:#fff}
+#porta p{margin:0;opacity:.85;font-size:16px;line-height:1.45}
+#porta form{margin-top:24px;text-align:left}
+#porta label{display:block;font-size:14px;font-weight:700;margin-bottom:8px;color:#c9f26c}
+#porta input{width:100%;font:inherit;font-size:17px;padding:15px 16px;border-radius:14px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;outline:none}
+#porta input:focus{border-color:#c9f26c}
+#porta input::placeholder{color:rgba(244,247,238,.5)}
+#porta button{width:100%;margin-top:14px;font:inherit;font-size:17px;font-weight:800;padding:15px;border:0;border-radius:14px;background:#c9f26c;color:#0e3b2e;cursor:pointer}
+#porta button:disabled{opacity:.6;cursor:wait}
+#porta .msg{min-height:22px;margin-top:14px;font-size:15px;line-height:1.4;text-align:center}
+#porta .msg.erro{color:#ffc9b8}
+#porta .rodape{margin-top:26px;font-size:14px;opacity:.75}
+#porta .rodape a{color:#c9f26c;font-weight:700}
+</style>
+<div id="porta" hidden role="dialog" aria-modal="true" aria-labelledby="porta-tit">
+  <div class="caixa">
+    <svg class="anel" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="84" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="26"/><circle cx="110" cy="110" r="84" fill="none" stroke="#c9f26c" stroke-width="26" stroke-linecap="round" stroke-dasharray="527.8" stroke-dashoffset="150" transform="rotate(-90 110 110)"/></svg>
+    <h1 id="porta-tit">Meus 30 Dias Sem Cigarro</h1>
+    <p>Para abrir o app, digite o e-mail que você usou na compra.</p>
+    <form id="porta-form" novalidate>
+      <label for="porta-email">E-mail da compra</label>
+      <input id="porta-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="seuemail@exemplo.com" required>
+      <button type="submit" id="porta-btn">Entrar</button>
+      <div class="msg" id="porta-msg" role="status" aria-live="polite"></div>
+    </form>
+    <p class="rodape">Você só faz isso uma vez neste celular.<br>Ainda não comprou? <a href="https://respiralivre.velbrio.com/">Conheça o quadro e o app</a></p>
+  </div>
+</div>
+<script>
+(function () {
+  var URL_ENTRAR = "https://uanjwqnfoleguhugorhd.supabase.co/functions/v1/respira-entrar";
+  var CHAVE = "respira_acesso_v1", CHAVE_AP = "respira_aparelho_v1";
+  var RECHECAR_MS = 3 * 864e5;
+  var porta = document.getElementById("porta");
+  var form = document.getElementById("porta-form");
+  var campo = document.getElementById("porta-email");
+  var btn = document.getElementById("porta-btn");
+  var msg = document.getElementById("porta-msg");
+
+  function ler(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function aparelho() {
+    var a = ler(CHAVE_AP);
+    if (!a) {
+      a = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() :
+        "ap-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+      gravar(CHAVE_AP, a);
+    }
+    return a;
+  }
+  var TEXTOS = {
+    nao_encontrado: "Não achei uma compra com esse e-mail. Confira se é o mesmo e-mail que você usou na Kiwify. Se comprou agora, espere 2 minutos e tente de novo.",
+    cancelado: "Essa compra foi cancelada ou reembolsada, então o acesso foi encerrado.",
+    limite: "Esse e-mail já está em uso em 3 celulares. Para liberar outro, fale com o suporte pela área de membros da Kiwify.",
+    pedido_invalido: "Confira o e-mail digitado.",
+    rede: "Sem conexão. Conecte à internet para entrar pela primeira vez.",
+    erro: "Algo deu errado do nosso lado. Tente de novo em alguns minutos."
+  };
+  function aviso(t, erro) { msg.textContent = t || ""; msg.className = "msg" + (erro ? " erro" : ""); }
+  function abrirPorta(motivo) {
+    porta.hidden = false;
+    if (motivo) aviso(TEXTOS[motivo] || TEXTOS.erro, true);
+    setTimeout(function () { try { campo.focus(); } catch (e) {} }, 50);
+  }
+  function perguntar(email) {
+    return fetch(URL_ENTRAR, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, aparelho: aparelho() })
+    }).then(function (r) { return r.json(); });
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var email = (campo.value || "").trim().toLowerCase();
+    if (email.indexOf("@") < 1 || email.indexOf(".") < 0) { aviso(TEXTOS.pedido_invalido, true); return; }
+    btn.disabled = true; aviso("Conferindo…");
+    perguntar(email).then(function (r) {
+      if (r && r.ok) {
+        gravar(CHAVE, { email: email, em: Date.now() });
+        aviso(""); porta.hidden = true;
+      } else {
+        aviso(TEXTOS[(r && r.motivo) || "erro"] || TEXTOS.erro, true);
+      }
+    }).catch(function () { aviso(TEXTOS.rede, true); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  var salvo = ler(CHAVE);
+  if (!salvo || !salvo.email) { abrirPorta(); return; }
+  // Já entrou neste celular: abre direto. De tempos em tempos confere se a compra segue ativa.
+  if (navigator.onLine !== false && Date.now() - (salvo.em || 0) > RECHECAR_MS) {
+    perguntar(salvo.email).then(function (r) {
+      if (r && r.ok) { salvo.em = Date.now(); gravar(CHAVE, salvo); }
+      else if (r && (r.motivo === "cancelado" || r.motivo === "nao_encontrado")) {
+        try { localStorage.removeItem(CHAVE); } catch (e) {}
+        campo.value = salvo.email; abrirPorta(r.motivo);
+      }
+    }).catch(function () {});
+  }
+})();
+</script>
+
 
 <div class="wrap" id="app"><p class="mut">Carregando…</p></div>
 <nav class="nav" id="nav" hidden><div>
